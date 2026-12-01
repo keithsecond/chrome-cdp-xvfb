@@ -22,7 +22,7 @@ No host X server is required — Xvfb runs inside the container.
 
 ## Build
 
-    docker build -t chrome-cdp:local .
+    docker build -t chrome-cdp-xvfb:local .
 
 ## Run
 

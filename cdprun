@@ -1,24 +1,25 @@
 #!/bin/zsh
 
-# Ensure seccomp profile is staged
-if [ ! -f "$HOME/chrome.json" ]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    if [ -f "$SCRIPT_DIR/seccomp/chrome.json" ]; then
-        echo "Staging seccomp profile to ~/chrome.json"
-        cp "$SCRIPT_DIR/seccomp/chrome.json" "$HOME/chrome.json"
-    else
-        echo "Error: seccomp/chrome.json not found" >&2
-        exit 1
-    fi
+# Resolve paths relative to this script so the repo's own (up-to-date)
+# seccomp profile is always used -- no stale ~/chrome.json to go out of sync.
+SCRIPT_DIR="${0:A:h}"
+SECCOMP="$SCRIPT_DIR/seccomp/chrome.json"
+if [ ! -f "$SECCOMP" ]; then
+    echo "Error: $SECCOMP not found" >&2
+    exit 1
 fi
+
+# Persisted Chrome profile directory on the host.
+mkdir -p "$HOME/chrome-cdp-profile"
 
 # The display is provided by Xvfb inside the container, so no XQuartz,
 # xhost, or host-IP detection is needed.
 
 docker run -d \
-  --name chrome-cdp \
+  --name chrome-cdp-xvfb \
   -p 127.0.0.1:9222:9222 \
   -v "$HOME/chrome-cdp-profile:/data" \
-  --security-opt seccomp=$HOME/chrome.json \
+  --security-opt seccomp="$SECCOMP" \
   --shm-size=2g \
-  chrome-cdp:local
+  --restart unless-stopped \
+  chrome-cdp-xvfb:local

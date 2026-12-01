@@ -19,8 +19,8 @@
 #	--device /dev/snd \ # so we have sound
 #       --device /dev/dri \
 #	-v /dev/shm:/dev/shm \
-#       --name chrome-cdp \
-#       chrome-cdp:local
+#       --name chrome-cdp-xvfb \
+#       chrome-cdp-xvfb:local
 
 FROM debian:trixie-slim
 LABEL maintainer="terminaltrillness@gmail.com"
