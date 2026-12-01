@@ -11,7 +11,7 @@ runners with no host X server.
 - `start-chrome.sh` — Chrome launch command (runs inside the container under supervisord)
 - `supervisord.conf` — runs Xvfb + Chrome + socat (bridges 9222 → 127.0.0.1:9223)
 - `local.conf` — fontconfig
-- `seccomp/chrome.json` — seccomp profile from jfrazelle/dotfiles with added statx, openat2, clone3
+- `seccomp/chrome.json` — seccomp profile from jfrazelle/dotfiles with added statx, openat2, clone3, faccessat2 (faccessat2 is required for the container to start under OrbStack)
 - `cdprun` — convenience script to launch the container with the right host env
 
 ## Prerequisites
