@@ -4,15 +4,14 @@
 # You will want the custom seccomp profile:
 # 	wget https://raw.githubusercontent.com/keithsecond/headed-chrome-cdp-mac/refs/heads/main/seccomp/chrome.json -O ~/chrome.json
 #
-# Run Chrome in a container. See cdprun for my usage.
+# Run Chrome in a container. The display is provided by Xvfb inside the
+# container (no host X server / XQuartz needed). See cdprun for my usage.
 #
 # docker run -d \
 #	--net host \ # may as well YOLO
 #	--cpuset-cpus 0 \ # control the cpu
 #	--memory 512mb \ # max memory it can use
 #       -p 127.0.0.1:9222:9222 \
-#       -e DISPLAY=host.docker.internal:0 \
-#       -v /tmp/.X11-unix:/tmp/.X11-unix \
 #       -v "$HOME/chrome-cdp-profile:/data"
 #	-v $HOME/Downloads:/home/chrome/Downloads \
 #       --shm-size=2g \
@@ -26,7 +25,7 @@
 FROM debian:trixie-slim
 LABEL maintainer="terminaltrillness@gmail.com"
 
-# Install Chrome (unchanged from jess/chrome) + supervisor + socat
+# Install Chrome (unchanged from jess/chrome) + supervisor + socat + Xvfb
 RUN apt-get update && apt-get install -y \
     apt-transport-https \
     ca-certificates \
@@ -41,6 +40,7 @@ RUN apt-get update && apt-get install -y \
     fonts-symbola \
     supervisor \
     socat \
+    xvfb \
     --no-install-recommends \
     && curl -sSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
     && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google.list \

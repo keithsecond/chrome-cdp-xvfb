@@ -12,34 +12,12 @@ if [ ! -f "$HOME/chrome.json" ]; then
     fi
 fi
 
-# XQuartz check
-XQUARTZ_LINE=$(netstat -an -p tcp | awk '$4 ~ /.600[0-3]$/ && $6 == "LISTEN" {print; exit}')
-if [[ -z "$XQUARTZ_LINE" ]]; then
-    echo 'XQuartz not running. run "open -a XQuartz", allow your IP with "xhost +$IP" and try again'
-    exit 1
-fi
-DP=$(echo "$XQUARTZ_LINE" | awk '{sub(/.*\.600/, "", $4); print $4}')
-
-# Wifi and ethernet bouncing. This may be wildly different for your network.
-INT=$(route -n get default 2>/dev/null | awk '/interface:/ {print $2}')
-IP=$(ifconfig $INT 2>/dev/null | grep inet | awk '$1=="inet" {print $2}')
-
-if [ -z "$IP" ]; then
-  echo "Could not determine host IP" >&2
-  exit 1
-fi
-
-#xhost assignment
-xhost +127.0.0.1 $IP
-
-echo "Using $INT -> $IP"
-echo "Using display :$DP"
+# The display is provided by Xvfb inside the container, so no XQuartz,
+# xhost, or host-IP detection is needed.
 
 docker run -d \
   --name chrome-cdp \
   -p 127.0.0.1:9222:9222 \
-  -e DISPLAY=$IP:$DP \
-  -v /tmp/.X11-unix:/tmp/.X11-unix \
   -v "$HOME/chrome-cdp-profile:/data" \
   --security-opt seccomp=$HOME/chrome.json \
   --shm-size=2g \
